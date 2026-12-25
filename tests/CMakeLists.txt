@@ -1,0 +1,17 @@
+find_package(Catch2 3 QUIET)
+if(NOT Catch2_FOUND)
+    find_package(PkgConfig REQUIRED)
+    pkg_check_modules(CATCH2 REQUIRED IMPORTED_TARGET catch2)
+    add_library(Catch2::Catch2 INTERFACE IMPORTED)
+    target_link_libraries(Catch2::Catch2 INTERFACE PkgConfig::CATCH2)
+    add_library(Catch2::Catch2WithMain INTERFACE IMPORTED)
+    target_link_libraries(Catch2::Catch2WithMain INTERFACE Catch2::Catch2 PkgConfig::CATCH2)
+endif()
+
+file(GLOB TEST_SOURCES CONFIGURE_DEPENDS test_*.cpp)
+add_executable(tests ${TEST_SOURCES})
+target_link_libraries(tests PRIVATE sim2026 Catch2::Catch2WithMain)
+target_compile_options(tests PRIVATE -Wall -Wextra -Wpedantic -Werror)
+
+include(Catch)
+catch_discover_tests(tests)
